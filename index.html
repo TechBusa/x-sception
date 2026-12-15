@@ -156,6 +156,17 @@ p{margin:0}
   .slide--poster .slide__copy > *{max-width:none}
   .slide--poster .slide__kicker,.slide--poster .slide__title,.slide--poster .slide__sub{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+.trio__promo--card{cursor:pointer;padding:2rem 1.5rem 4.5rem;gap:.55rem}
+.trio__promo--card:hover .trio__cta{background:#DCC285}
+.trio__pill{padding:.3rem .7rem;border-radius:999px;background:#C8231A;color:#fff;font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.trio__cta{margin-top:1.1rem;pointer-events:none}
+@media (max-width:699.98px){
+  .trio__promo--card{padding:.75rem .5rem 3.5rem;gap:.3rem}
+  .trio__promo--card .is-price{font-size:2.3rem}
+  .trio__promo--card span:not(.trio__cta){font-size:.6rem;letter-spacing:.18em}
+  .trio__promo .trio__cta{min-height:0;padding:0;margin-top:.3rem;background:none!important;color:var(--gold);font-size:0;letter-spacing:0}
+  .trio__promo .trio__cta::after{content:"Shop →";font-size:.66rem;letter-spacing:.16em}
+}
 .trio__promo strong.is-price{font-size:clamp(2.6rem,6vw,5.4rem);white-space:nowrap}
 .trio__promo strong{font-family:var(--font-display);font-weight:400;font-size:clamp(4.5rem,11vw,9rem);line-height:.85;color:var(--gold)}
 .trio__promo span{font-size:.75rem;letter-spacing:.3em;text-transform:uppercase}
@@ -712,7 +723,7 @@ p{margin:0}
     },
     /* Slideshow. 'trio' slides show three pieces side by side ('promo' in place of an id shows the offer card). */
     hero: [
-      { type: 'trio', ids: ['pb-graphic-tee-white', 'pb-bunny-tee-blush', 'promo'], kicker: 'Psycho Bunny tees', title: 'Now <em>R1 250</em>', sub: '<s>R2 400</s> · both boutiques, while stock lasts' },
+      { type: 'trio', ids: ['pb-graphic-tee-white', 'pb-bunny-tee-blush', 'promo'], cardOnly: true },
       { type: 'store', img: 'assets/hero/nms.webp', phone: 'assets/hero/nms-m.webp', alt: 'X-SEPTION shopfront at Nelson Mandela Square', kicker: 'Luxury menswear since 1991', title: 'Curated. <em>Not crowded.</em>', sub: 'Nelson Mandela Square · Sandton', store: 'nms' },
       { type: 'store', img: 'assets/hero/eastgate.webp', phone: 'assets/hero/eastgate-m.webp', alt: 'Inside X-SEPTION at Eastgate Shopping Centre', kicker: 'Shop U123, Upper Level', title: 'Eastgate', sub: 'Bedfordview', store: 'eastgate' }
     ],
@@ -1031,18 +1042,29 @@ p{margin:0}
         var cells = s.ids.map(function (ref) {
           if (ref === 'promo') return el('div', { 'class': 'trio__cell trio__promo' }, o.banner
             ? [el('img', { src: o.banner, alt: o.label + ': ' + o.badge + ', ' + o.line.toLowerCase(), decoding: 'async' })]
-            : [el('span', null, o.what || o.label), el('strong', { 'class': 'is-price' }, rand(o.price)), html('p', null, 'was <s>' + rand(o.was) + '</s>')]);
+            : [el('b', { 'class': 'trio__pill' }, o.label), el('span', null, o.what || o.label), el('strong', { 'class': 'is-price' }, rand(o.price)), html('p', null, 'was <s>' + rand(o.was) + '</s>'),
+               s.cardOnly ? el('span', { 'class': 'btn btn--gold trio__cta' }, o.cta || 'Shop the special') : null]);
           var p = pick(ref);
           if (!p) return null;
           var b = el('button', { type: 'button', 'class': 'trio__cell', 'aria-label': 'View ' + [p.it.brand, title(p.it)].filter(Boolean).join(' ') + (p.it.price ? ', ' + rand(p.it.price) : '') }, [
             img(p.src, '', null, idx === 0 ? false : true),
-            p.it.price ? el('span', { 'class': 'trio__tag' }, rand(p.it.price)) : null
+            p.it.price && !s.cardOnly ? el('span', { 'class': 'trio__tag' }, rand(p.it.price)) : null
           ]);
           b.addEventListener('click', function () { openPiece(p.it, b); });
           return b;
         }).filter(Boolean);
         if (!cells.length) return;
-        slide = el('article', { 'class': 'slide slide--trio', 'aria-roledescription': 'slide' }, [el('div', { 'class': 'trio' }, cells), el('div', { 'class': 'slide__shade' }), offerCopy(s)]);
+        if (s.cardOnly) cells.forEach(function (c) {
+          if (!c.classList.contains('trio__promo')) return;
+          c.classList.add('trio__promo--card');
+          c.setAttribute('role', 'link'); c.setAttribute('tabindex', '0');
+          c.setAttribute('aria-label', (o.what || o.label) + ': now ' + rand(o.price) + ', was ' + rand(o.was) + '. ' + (o.cta || 'Shop the special'));
+          function shop() { state.brand = ''; setParam('brand', ''); setCat('sale'); toCatalogue(); }
+          c.addEventListener('click', shop);
+          c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shop(); } });
+        });
+        slide = el('article', { 'class': 'slide slide--trio' + (s.cardOnly ? ' slide--card' : ''), 'aria-roledescription': 'slide' },
+          s.cardOnly ? [el('div', { 'class': 'trio' }, cells)] : [el('div', { 'class': 'trio' }, cells), el('div', { 'class': 'slide__shade' }), offerCopy(s)]);
       } else if (s.type === 'poster') {
         var pp = state.byId[s.piece];
         var art = el('button', { type: 'button', 'class': 'poster__art', 'aria-label': pp ? 'View ' + [pp.brand, title(pp)].filter(Boolean).join(' ') : o.label }, el('picture', null, [
