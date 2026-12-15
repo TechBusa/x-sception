@@ -156,6 +156,7 @@ p{margin:0}
   .slide--poster .slide__copy > *{max-width:none}
   .slide--poster .slide__kicker,.slide--poster .slide__title,.slide--poster .slide__sub{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+.trio__promo strong.is-price{font-size:clamp(2.6rem,6vw,5.4rem);white-space:nowrap}
 .trio__promo strong{font-family:var(--font-display);font-weight:400;font-size:clamp(4.5rem,11vw,9rem);line-height:.85;color:var(--gold)}
 .trio__promo span{font-size:.75rem;letter-spacing:.3em;text-transform:uppercase}
 .trio__promo p{font-size:1.05rem;margin-top:.6rem}
@@ -711,11 +712,12 @@ p{margin:0}
     },
     /* Slideshow. 'trio' slides show three pieces side by side ('promo' in place of an id shows the offer card). */
     hero: [
+      { type: 'trio', ids: ['pb-graphic-tee-white', 'pb-bunny-tee-blush', 'promo'], kicker: 'Psycho Bunny tees', title: 'Now <em>R1 250</em>', sub: '<s>R2 400</s> · both boutiques, while stock lasts' },
       { type: 'store', img: 'assets/hero/nms.webp', phone: 'assets/hero/nms-m.webp', alt: 'X-SEPTION shopfront at Nelson Mandela Square', kicker: 'Luxury menswear since 1991', title: 'Curated. <em>Not crowded.</em>', sub: 'Nelson Mandela Square · Sandton', store: 'nms' },
       { type: 'store', img: 'assets/hero/eastgate.webp', phone: 'assets/hero/eastgate-m.webp', alt: 'Inside X-SEPTION at Eastgate Shopping Centre', kicker: 'Shop U123, Upper Level', title: 'Eastgate', sub: 'Bedfordview', store: 'eastgate' }
     ],
     /* Current offer: ticker text, and the label on sale pieces without a set price */
-    offer: { label: 'Special', title: '', line: 'Specials', badge: 'On special', banner: '',
+    offer: { label: 'Special', title: '', line: 'Specials', badge: 'On special', banner: '', cta: 'Shop the special', price: 1250, was: 2400, what: 'Psycho Bunny tees',
              ticker: 'Special · Psycho Bunny tees now <b>R1 250</b> (was R2 400) · while stock lasts · Nelson Mandela Square &amp; Eastgate · luxury menswear since 1991' },
     slideSeconds: 6,          /* a 'flip' slide stays up for one full run of its pictures instead */
     /* Shop by category tiles: group -> piece whose photo is used */
@@ -1016,7 +1018,7 @@ p{margin:0}
     ]);
   }
   function ctaSale() {
-    var a = el('a', { 'class': 'btn btn--gold', href: '?cat=sale#catalogue' }, 'Shop ' + CONFIG.offer.label);
+    var a = el('a', { 'class': 'btn btn--gold', href: '?cat=sale#catalogue' }, CONFIG.offer.cta || 'Shop ' + CONFIG.offer.label);
     a.addEventListener('click', function (e) { e.preventDefault(); state.brand = ''; setParam('brand', ''); setCat('sale'); toCatalogue(); });
     return a;
   }
@@ -1027,7 +1029,9 @@ p{margin:0}
       var slide;
       if (s.type === 'trio') {
         var cells = s.ids.map(function (ref) {
-          if (ref === 'promo') return el('div', { 'class': 'trio__cell trio__promo' }, [el('img', { src: o.banner, alt: o.label + ': ' + o.badge + ', ' + o.line.toLowerCase(), decoding: 'async' })]);
+          if (ref === 'promo') return el('div', { 'class': 'trio__cell trio__promo' }, o.banner
+            ? [el('img', { src: o.banner, alt: o.label + ': ' + o.badge + ', ' + o.line.toLowerCase(), decoding: 'async' })]
+            : [el('span', null, o.what || o.label), el('strong', { 'class': 'is-price' }, rand(o.price)), html('p', null, 'was <s>' + rand(o.was) + '</s>')]);
           var p = pick(ref);
           if (!p) return null;
           var b = el('button', { type: 'button', 'class': 'trio__cell', 'aria-label': 'View ' + [p.it.brand, title(p.it)].filter(Boolean).join(' ') + (p.it.price ? ', ' + rand(p.it.price) : '') }, [
